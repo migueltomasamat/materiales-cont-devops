@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Control de acceso a repositorios y puertas de calidad/seguridad (DevSecOps)</title>
+<style>
+  :root {
+    --bg: #ffffff; --surface: #f8fafc; --card: #ffffff; --border: #cbd5e1;
+    --ink: #0f172a; --muted: #475569; --accent: #2563eb; --accent-soft: #dbeafe;
+    --accent-fg: #ffffff; --code-bg: #0f172a; --code-fg: #e2e8f0;
+    --ok-bg: #dcfce7; --ok-bd: #16a34a; --ok-fg: #14532d;
+  }
+  [data-theme="dark"] {
+    --bg: #111827; --surface: #1f2937; --card: #1e293b; --border: #334155;
+    --ink: #f1f5f9; --muted: #94a3b8; --accent: #60a5fa; --accent-soft: #1e3a5f;
+    --accent-fg: #0b1120; --code-bg: #0b1120; --code-fg: #e2e8f0;
+    --ok-bg: #4ade80; --ok-bd: #22c55e; --ok-fg: #052e16;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  .wrap { border: 1px solid var(--border); border-radius: 14px; background: var(--bg); overflow: hidden; }
+  .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .title-box { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .badge { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .04em; white-space: nowrap; }
+  h1 { margin: 0; font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .btn { border: 1px solid var(--border); background: var(--card); color: var(--ink); border-radius: 8px; padding: 6px 11px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.active { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+  .btn-play { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-fg); }
+  .btn-play.playing { background: var(--ok-bd); color: var(--ok-fg); }
+  .body { padding: 14px 16px; display: grid; gap: 14px; }
+  .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 740px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .card { border: 1.5px solid var(--accent); border-radius: 10px; padding: 10px 11px; background: var(--card); display: flex; flex-direction: column; gap: 5px; }
+  .card-k { font-size: 10px; font-weight: 800; letter-spacing: .05em; color: var(--accent); text-transform: uppercase; }
+  .card-t { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+  .card-d { font-size: 12px; color: var(--muted); line-height: 1.4; flex: 1; }
+  .card-tag { align-self: flex-start; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); }
+  .bottom { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; align-items: stretch; }
+  @media (max-width: 720px) { .bottom { grid-template-columns: 1fr; } }
+  pre { margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--code-bg); color: var(--code-fg); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.5; overflow-x: auto; white-space: pre-wrap; word-break: break-word; border: 1px solid var(--border); }
+  .notes-box { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--surface); display: flex; flex-direction: column; gap: 8px; }
+  .pill { align-self: flex-start; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+  .note { font-size: 12.5px; line-height: 1.45; color: var(--ink); background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+  .footer { display: block; padding: 10px 16px; border-top: 1px solid var(--border); background: var(--surface); font-size: 12.5px; color: var(--ink); }
+  .footer strong { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap" id="root">
+  <div class="header">
+    <div class="title-box">
+      <span class="badge">FIG. 5.1</span>
+      <h1>Control de acceso a repositorios y puertas de calidad/seguridad (DevSecOps)</h1>
+    </div>
+    <div class="controls">
+      <button type="button" class="btn btn-play" id="playBtn" aria-pressed="false">&#9654; Play</button>
+      <button type="button" class="btn active" data-step="0">1. Herramientas y Accesos</button>
+      <button type="button" class="btn" data-step="1">2. Validación Continua</button>
+    </div>
+  </div>
+  <div class="body">
+    <div class="cards" id="cards"></div>
+    <div class="bottom">
+      <pre id="code"></pre>
+      <div class="notes-box">
+        <span class="pill" id="pill"></span>
+        <div id="notes" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer" id="footer"></div>
+</div>
+<script>
+const FIG_ID = "5165-ud05-devsecops-repositorios-calidad";
+const STEPS = [{"cards": [{"k": "CONTENED.", "t": "Docker/K8s/Helm", "d": "Construcción OCI, orquestación, empaquetado Helm y GitOps (ArgoCD).", "tag": "CE5a"}, {"k": "CALIDAD/SEC", "t": "Lint/SAST/SCA", "d": "Ruff/SonarQube (calidad), Semgrep/Bandit (SAST), Trivy/Dependabot (SCA).", "tag": "CE5b"}, {"k": "RBAC", "t": "Perfiles mínimo priv.", "d": "Roles Admin, Maintainer, Developer y Read-only + MFA obligatorio.", "tag": "CE5c"}, {"k": "REPO SEC.", "t": "SSH/GPG + Ramas", "d": "Claves SSH/tokens acotados, commits firmados y protección de `main`.", "tag": "CE5d"}], "code": "# Protección de rama main (reglas mínimas DevSecOps)\n# - Prohibido push directo a main\n# - Exigir >= 1 revisión de CODEOWNERS\n# - Exigir checks verdes: lint + tests + SAST + SCA\n# - Bloquear secretos (gitleaks / secret scanning)", "pill": "Ningún código ni fichero IaC debería llegar a producción sin pasar controles automáticos", "notes": ["Distinguir SAST (analiza tu código fuente), SCA (analiza librerías externas) y escaneo de secretos.", "Usa tokens de vida corta (OIDC) en CI en lugar de claves permanentes en variables."], "caption": "1. Gobierno del repositorio: RBAC, protección de ramas y catálogo DevSecOps."}, {"cards": [{"k": "CALIDAD", "t": "Tests + Cobertura", "d": "Ejecuta pruebas, complejidad ciclomática y deuda técnica en cada PR.", "tag": "CE5e"}, {"k": "SAST PERIÓD.", "t": "Análisis estático", "d": "Escaneo programado diario/semanal detecta fallos de seguridad nuevos.", "tag": "CE5f"}, {"k": "SCA / SBOM", "t": "Dependencias", "d": "Revisa CVEs en `uv.lock`/`package-lock.json` e imágenes base antes de desplegar.", "tag": "CE5g"}, {"k": "EVIDENCIA", "t": "Reportes SARIF", "d": "Documenta resultados de calidad y vulnerabilidades resueltas en Git.", "tag": "CE5e"}], "code": "# Validación previa al despliegue (ejemplo CLI)\nruff check . && pytest --cov=src\nsemgrep --config auto --error\ntrivy fs --exit-code 1 --severity CRITICAL,HIGH .", "pill": "Un escaneo periódico diario descubre CVEs nuevos incluso cuando nadie ha tocado el código", "notes": ["Generar un SBOM (CycloneDX/SPDX) te permite saber en minutos si te afecta un CVE crítico.", "Fija excepciones justificadas con fecha de caducidad (`.trivyignore`) si un CVE no es explotable."], "caption": "2. Validación de calidad y seguridad: pruebas, SAST periódico y SCA de dependencias."}];
+let current = 0;
+let timer = null;
+const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function escapeHtml(s) { return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function render(idx) {
+  current = idx;
+  const s = STEPS[idx];
+  document.getElementById("cards").innerHTML = s.cards.map(c =>
+    `<div class="card"><div class="card-k">${escapeHtml(c.k)}</div><div class="card-t">${escapeHtml(c.t)}</div><div class="card-d">${escapeHtml(c.d)}</div><span class="card-tag">${escapeHtml(c.tag)}</span></div>`
+  ).join("");
+  document.getElementById("code").textContent = s.code;
+  document.getElementById("pill").textContent = s.pill;
+  document.getElementById("notes").innerHTML = s.notes.map(n => `<div class="note">${escapeHtml(n)}</div>`).join("");
+  const parts = s.caption.split(":");
+  document.getElementById("footer").innerHTML = parts.length > 1
+    ? `<strong>${escapeHtml(parts[0])}:</strong>${escapeHtml(parts.slice(1).join(":"))}`
+    : escapeHtml(s.caption);
+  document.querySelectorAll("[data-step]").forEach(b => b.classList.toggle("active", Number(b.dataset.step) === idx));
+  notifyResize();
+}
+function stopPlay() {
+  if (timer) { clearInterval(timer); timer = null; }
+  const pb = document.getElementById("playBtn");
+  pb.classList.remove("playing"); pb.setAttribute("aria-pressed", "false"); pb.innerHTML = "&#9654; Play";
+}
+document.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => { stopPlay(); render(Number(b.dataset.step)); }));
+document.getElementById("playBtn").addEventListener("click", () => {
+  if (timer) { stopPlay(); return; }
+  const pb = document.getElementById("playBtn");
+  pb.classList.add("playing"); pb.setAttribute("aria-pressed", "true"); pb.innerHTML = "&#10074;&#10074; Pausa";
+  if (prefersReduced) { render((current + 1) % STEPS.length); stopPlay(); return; }
+  timer = setInterval(() => render((current + 1) % STEPS.length), 2000);
+});
+function notifyResize() {
+  const h = Math.ceil(document.getElementById("root").getBoundingClientRect().height) + 4;
+  window.parent.postMessage({ type: "anatomy-resize", id: FIG_ID, height: h }, "*");
+}
+window.addEventListener("message", (ev) => {
+  if (ev.data && ev.data.type === "anatomy-theme") {
+    document.documentElement.setAttribute("data-theme", ev.data.theme === "dark" ? "dark" : "light");
+    notifyResize();
+  }
+});
+if (typeof ResizeObserver !== "undefined") new ResizeObserver(notifyResize).observe(document.getElementById("root"));
+render(0);
+</script>
+</body>
+</html>
